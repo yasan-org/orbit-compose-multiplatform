@@ -18,7 +18,7 @@ modules:
       - install -Dm755 orbit-compose-multiplatform-catalog ${FLATPAK_DEST}/bin/orbit-compose-multiplatform-catalog
       - install -Dm644 ${FLATPAK_ID}.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
       - install -Dm644 ${FLATPAK_ID}.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
-      - install -Dm644 icon.png ${FLATPAK_DEST}/share/icons/hicolor/192x192/apps/${FLATPAK_ID}.png
+      - install -Dm644 ${FLATPAK_ID}.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
     sources:
       # The distributable from :catalog:desktopApp:createDistributable
       - type: dir
@@ -33,5 +33,4 @@ modules:
       - type: file
         path: ../desktopApp/build/flatpak/glass.yasan.orbit.catalog.metainfo.xml
       - type: file
-        path: ../webApp/src/wasmJsMain/resources/favicon.png
-        dest-filename: icon.png
+        path: glass.yasan.orbit.catalog.svg
