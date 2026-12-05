@@ -122,11 +122,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp catalog/desktopApp/build/compose/binaries/main/dmg/*.dmg "orbit-catalog-macos-${TAG}.dmg"
-          gh release upload "${TAG}" "orbit-catalog-macos-${TAG}.dmg" --clobber
+          cp catalog/desktopApp/build/compose/binaries/main/dmg/*.dmg "orbit-compose-multiplatform-catalog-macos-${TAG}.dmg"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-macos-${TAG}.dmg" --clobber
 
-          cp catalog/desktopApp/build/compose/binaries/main/pkg/*.pkg "orbit-catalog-macos-${TAG}.pkg"
-          gh release upload "${TAG}" "orbit-catalog-macos-${TAG}.pkg" --clobber
+          cp catalog/desktopApp/build/compose/binaries/main/pkg/*.pkg "orbit-compose-multiplatform-catalog-macos-${TAG}.pkg"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-macos-${TAG}.pkg" --clobber
 
   sample-windows:
     name: Sample App (Windows)
@@ -155,11 +155,11 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         shell: bash
         run: |
-          cp catalog/desktopApp/build/compose/binaries/main/msi/*.msi "orbit-catalog-windows-${TAG}.msi"
-          gh release upload "${TAG}" "orbit-catalog-windows-${TAG}.msi" --clobber
+          cp catalog/desktopApp/build/compose/binaries/main/msi/*.msi "orbit-compose-multiplatform-catalog-windows-${TAG}.msi"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-windows-${TAG}.msi" --clobber
 
-          cp catalog/desktopApp/build/compose/binaries/main/exe/*.exe "orbit-catalog-windows-${TAG}.exe"
-          gh release upload "${TAG}" "orbit-catalog-windows-${TAG}.exe" --clobber
+          cp catalog/desktopApp/build/compose/binaries/main/exe/*.exe "orbit-compose-multiplatform-catalog-windows-${TAG}.exe"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-windows-${TAG}.exe" --clobber
 
   sample-linux:
     name: Sample App (Linux)
@@ -178,8 +178,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Install RPM
-        run: sudo apt-get install -y rpm
+      - name: Install RPM and Flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm flatpak flatpak-builder
 
       - name: Build Linux + Android + Web
         run: |
@@ -194,28 +196,31 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp catalog/desktopApp/build/compose/binaries/main/deb/*.deb "orbit-catalog-linux-${TAG}.deb"
-          gh release upload "${TAG}" "orbit-catalog-linux-${TAG}.deb" --clobber
+          cp catalog/desktopApp/build/compose/binaries/main/deb/*.deb "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.deb"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.deb" --clobber
 
-          cp catalog/desktopApp/build/compose/binaries/main/rpm/*.rpm "orbit-catalog-linux-${TAG}.rpm"
-          gh release upload "${TAG}" "orbit-catalog-linux-${TAG}.rpm" --clobber
+          cp catalog/desktopApp/build/compose/binaries/main/rpm/*.rpm "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.rpm"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.rpm" --clobber
 
-          tar -czf "orbit-catalog-linux-x86_64-${TAG}.tar.gz" \
+          tar -czf "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.tar.gz" \
             -C catalog/desktopApp/build/compose/binaries/main/app "Orbit Catalog"
-          gh release upload "${TAG}" "orbit-catalog-linux-x86_64-${TAG}.tar.gz" --clobber
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.tar.gz" --clobber
 
-          cp catalog/androidApp/build/outputs/apk/debug/androidApp-debug.apk "orbit-catalog-android-${TAG}-debug.apk"
-          gh release upload "${TAG}" "orbit-catalog-android-${TAG}-debug.apk" --clobber
+          catalog/flatpak/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.flatpak"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.flatpak" --clobber
+
+          cp catalog/androidApp/build/outputs/apk/debug/androidApp-debug.apk "orbit-compose-multiplatform-catalog-android-${TAG}-debug.apk"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-android-${TAG}-debug.apk" --clobber
 
           cd catalog/webApp/build/dist/wasmJs/productionExecutable
-          zip -r "${GITHUB_WORKSPACE}/orbit-catalog-wasm-${TAG}.zip" .
+          zip -r "${GITHUB_WORKSPACE}/orbit-compose-multiplatform-catalog-wasm-${TAG}.zip" .
           cd "${GITHUB_WORKSPACE}"
-          gh release upload "${TAG}" "orbit-catalog-wasm-${TAG}.zip" --clobber
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-wasm-${TAG}.zip" --clobber
 
           cd catalog/webApp/build/dist/js/productionExecutable
-          zip -r "${GITHUB_WORKSPACE}/orbit-catalog-js-${TAG}.zip" .
+          zip -r "${GITHUB_WORKSPACE}/orbit-compose-multiplatform-catalog-js-${TAG}.zip" .
           cd "${GITHUB_WORKSPACE}"
-          gh release upload "${TAG}" "orbit-catalog-js-${TAG}.zip" --clobber
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-js-${TAG}.zip" --clobber
 
   sample-linux-arm64:
     name: Sample App (Linux arm64)
@@ -234,17 +239,34 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Install RPM and Flatpak
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm flatpak flatpak-builder
+
       - name: Build Linux arm64
-        run: ./gradlew :catalog:desktopApp:createDistributable
+        run: |
+          ./gradlew \
+            :catalog:desktopApp:createDistributable \
+            :catalog:desktopApp:packageDeb :catalog:desktopApp:packageRpm
 
       - name: Upload to GitHub Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          tar -czf "orbit-catalog-linux-arm64-${TAG}.tar.gz" \
+          cp catalog/desktopApp/build/compose/binaries/main/deb/*.deb "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.deb"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.deb" --clobber
+
+          cp catalog/desktopApp/build/compose/binaries/main/rpm/*.rpm "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.rpm"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.rpm" --clobber
+
+          tar -czf "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.tar.gz" \
             -C catalog/desktopApp/build/compose/binaries/main/app "Orbit Catalog"
-          gh release upload "${TAG}" "orbit-catalog-linux-arm64-${TAG}.tar.gz" --clobber
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.tar.gz" --clobber
+
+          catalog/flatpak/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.flatpak"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.flatpak" --clobber
 
   refresh-docs:
     name: Refresh Context7 Docs

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>glass.yasan.orbit.catalog</id>
+  <name>Orbit Catalog</name>
+  <summary>Browse Orbit components</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="glass.yasan">
+    <name>Yasan Glass</name>
+  </developer>
+  <description>
+    <p>Orbit Compose Multiplatform brings the Orbit design system to Compose Multiplatform. This catalog app shows its components, icons and illustrations, so you can try them before using the library.</p>
+  </description>
+  <launchable type="desktop-id">glass.yasan.orbit.catalog.desktop</launchable>
+  <url type="homepage">https://github.com/yasan-org/orbit-compose-multiplatform</url>
+  <url type="bugtracker">https://github.com/yasan-org/orbit-compose-multiplatform/issues</url>
+  <url type="vcs-browser">https://github.com/yasan-org/orbit-compose-multiplatform</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>
