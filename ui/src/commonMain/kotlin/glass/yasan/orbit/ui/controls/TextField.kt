@@ -56,6 +56,9 @@ import glass.yasan.orbit.ui.utils.drawStrokeOutlineRoundRect
  * To align multiple text fields vertically next to each other, utilize
  * [LabelLastBaseLine] alignment line.
  */
+// Compose 1.13 deprecates the value-based BasicTextField and VisualTransformation; moving to
+// TextFieldState would change this public API, so it is kept for now.
+@Suppress("DEPRECATION")
 @Composable
 public fun TextField(
     value: String,
@@ -104,7 +107,7 @@ public fun TextField(
     )
 }
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "DEPRECATION")
 @Composable
 internal fun TextField(
     value: String,

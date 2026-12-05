@@ -52,7 +52,11 @@ class LibraryPlugin : Plugin<Project> {
             // Android
             android {
                 namespace = "glass.yasan.orbit.${project.name}"
-                compileSdk = libs.versions.compileSdk.get().toInt()
+                compileSdk {
+                    version = release(libs.versions.compileSdk.get().toInt()) {
+                        minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+                    }
+                }
                 minSdk = libs.versions.minSdk.get().toInt()
 
                 compilerOptions {

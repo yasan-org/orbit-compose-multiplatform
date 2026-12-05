@@ -91,13 +91,14 @@ public fun Slider(
             .semantics(mergeDescendants = true) {}
             .sliderSemantics(value, enabled, onValueChange, onValueChangeFinished, valueRange, steps),
     ) {
+        val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+        state.value = value
+
         androidx.compose.material3.Slider(
+            state = state,
             modifier = Modifier.sliderSystemGestureExclusion(enableSystemGestureExclusion),
-            value = value,
             onValueChange = onValueChange,
             enabled = enabled,
-            valueRange = valueRange,
-            steps = steps,
             onValueChangeFinished = onValueChangeFinished,
             interactionSource = interactionSource,
             thumb = {
@@ -141,15 +142,20 @@ public fun RangeSlider(
         endLabel = endLabel,
         modifier = modifier.fillMaxWidth(),
     ) {
+        val state = remember(steps, valueRange) {
+            RangeSliderState(value.start, value.endInclusive, steps, valueRange)
+        }
+        state.startValue = value.start
+        state.endValue = value.endInclusive
+
         androidx.compose.material3.RangeSlider(
+            state = state,
             modifier = Modifier.sliderSystemGestureExclusion(enableSystemGestureExclusion),
-            value = value,
             onValueChange = onValueChange,
             enabled = enabled,
-            valueRange = valueRange,
             onValueChangeFinished = onValueChangeFinished,
-            startInteractionSource = startInteractionSource,
-            endInteractionSource = endInteractionSource,
+            startThumbInteractionSource = startInteractionSource,
+            endThumbInteractionSource = endInteractionSource,
             startThumb = {
                 Thumb(
                     interactionSource = startInteractionSource,
@@ -165,7 +171,6 @@ public fun RangeSlider(
             track = { sliderState ->
                 Track(sliderState, enabled)
             },
-            steps = steps,
         )
     }
 }
@@ -286,7 +291,7 @@ private fun Track(
         steps = sliderState.steps,
         activeRangeStart = { 0f },
         activeRangeEnd = {
-            val valueRange = sliderState.valueRange
+            val valueRange = sliderState.trackRange
             calcFraction(
                 valueRange.start,
                 valueRange.endInclusive,
@@ -307,16 +312,16 @@ private fun Track(
         steps = rangeSliderState.steps,
         activeRangeStart = {
             calcFraction(
-                rangeSliderState.valueRange.start,
-                rangeSliderState.valueRange.endInclusive,
-                rangeSliderState.activeRangeStart,
+                rangeSliderState.trackRange.start,
+                rangeSliderState.trackRange.endInclusive,
+                rangeSliderState.startValue,
             )
         },
         activeRangeEnd = {
             calcFraction(
-                rangeSliderState.valueRange.start,
-                rangeSliderState.valueRange.endInclusive,
-                rangeSliderState.activeRangeEnd,
+                rangeSliderState.trackRange.start,
+                rangeSliderState.trackRange.endInclusive,
+                rangeSliderState.endValue,
             )
         },
         enabled = enabled,
