@@ -11,6 +11,7 @@
   <a href="https://github.com/yasan-org/orbit-compose-multiplatform/actions/workflows/wasm.yml"><img alt="wasm" src="https://img.shields.io/github/actions/workflow/status/yasan-org/orbit-compose-multiplatform/wasm.yml?label=wasm"/></a>
   <a href="https://github.com/yasan-org/orbit-compose-multiplatform/actions/workflows/publish.yml"><img alt="publish" src="https://img.shields.io/github/actions/workflow/status/yasan-org/orbit-compose-multiplatform/publish.yml?label=publish"/></a>
   <a href="https://context7.com/yasan-org/orbit-compose-multiplatform/llms.txt"><img alt="Context7" src="https://img.shields.io/badge/context7-llms.txt-blue"/></a>
+  <a href="https://deepwiki.com/yasan-org/orbit-compose-multiplatform"><img alt="DeepWiki" src="https://img.shields.io/badge/deepwiki-blue"/></a>
 </p>
 
 > [!CAUTION]
