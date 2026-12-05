@@ -31,7 +31,10 @@ val releaseSigningProperties = rootProject.layout.projectDirectory
 android {
     namespace = "glass.yasan.orbit.catalog"
 
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        val (major, minor) = libs.versions.compileSdk.get().split('.').map(String::toInt)
+        version = release(major) { minorApiLevel = minor }
+    }
 
     defaultConfig {
         applicationId = "glass.yasan.orbit.catalog"

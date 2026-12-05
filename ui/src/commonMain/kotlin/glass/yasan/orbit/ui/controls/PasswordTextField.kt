@@ -25,6 +25,9 @@ import org.jetbrains.compose.resources.stringResource
 import glass.yasan.orbit.ui.controls.internal.OrbitPreviews
 import glass.yasan.orbit.ui.controls.internal.Preview
 
+// Compose 1.13 deprecates the value-based BasicTextField and VisualTransformation; moving to
+// TextFieldState would change this public API, so it is kept for now.
+@Suppress("DEPRECATION")
 @Composable
 public fun PasswordTextField(
     value: String,
