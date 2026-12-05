@@ -147,7 +147,11 @@ jobs:
 
       - name: Build Windows Targets
         shell: bash
-        run: ./gradlew :catalog:desktopApp:packageMsi :catalog:desktopApp:packageExe
+        run: |
+          ./gradlew \
+            :catalog:desktopApp:createDistributable \
+            :catalog:desktopApp:packageMsi \
+            :catalog:desktopApp:packageExe
 
       - name: Upload to GitHub Release
         env:
@@ -160,6 +164,10 @@ jobs:
 
           cp catalog/desktopApp/build/compose/binaries/main/exe/*.exe "orbit-compose-multiplatform-catalog-windows-${TAG}.exe"
           gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-windows-${TAG}.exe" --clobber
+
+          # A portable copy of the app, with "Orbit Catalog" as the only top-level folder.
+          7z a -tzip "orbit-compose-multiplatform-catalog-windows-${TAG}.zip" "./catalog/desktopApp/build/compose/binaries/main/app/Orbit Catalog"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-windows-${TAG}.zip" --clobber
 
   sample-linux:
     name: Sample App (Linux)
@@ -178,10 +186,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Install RPM and Flatpak
+      - name: Install Packaging Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm flatpak flatpak-builder
+          sudo apt-get install -y rpm flatpak flatpak-builder libarchive-tools zstd
 
       - name: Build Linux + Android + Web
         run: |
@@ -208,6 +216,12 @@ jobs:
 
           catalog/flatpak/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.flatpak"
           gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.flatpak" --clobber
+
+          catalog/appimage/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.AppImage"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.AppImage" --clobber
+
+          catalog/pacman/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.pkg.tar.zst"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.pkg.tar.zst" --clobber
 
           cp catalog/androidApp/build/outputs/apk/debug/androidApp-debug.apk "orbit-compose-multiplatform-catalog-android-${TAG}-debug.apk"
           gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-android-${TAG}-debug.apk" --clobber
@@ -239,10 +253,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Install RPM and Flatpak
+      - name: Install Packaging Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm flatpak flatpak-builder
+          sudo apt-get install -y rpm flatpak flatpak-builder libarchive-tools zstd
 
       - name: Build Linux arm64
         run: |
@@ -267,6 +281,12 @@ jobs:
 
           catalog/flatpak/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.flatpak"
           gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.flatpak" --clobber
+
+          catalog/appimage/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.AppImage"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.AppImage" --clobber
+
+          catalog/pacman/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.pkg.tar.zst"
+          gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.pkg.tar.zst" --clobber
 
   refresh-docs:
     name: Refresh Context7 Docs
