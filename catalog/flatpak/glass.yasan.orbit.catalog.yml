@@ -1,0 +1,37 @@
+app-id: glass.yasan.orbit.catalog
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: orbit-compose-multiplatform-catalog
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --device=dri
+  # Some screens load images from the network
+  - --share=network
+modules:
+  - name: orbit-compose-multiplatform-catalog
+    buildsystem: simple
+    build-commands:
+      - mkdir -p ${FLATPAK_DEST}/lib
+      - cp -a "Orbit Catalog" "${FLATPAK_DEST}/lib/Orbit Catalog"
+      - install -Dm755 orbit-compose-multiplatform-catalog ${FLATPAK_DEST}/bin/orbit-compose-multiplatform-catalog
+      - install -Dm644 ${FLATPAK_ID}.desktop ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 ${FLATPAK_ID}.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
+      - install -Dm644 icon.png ${FLATPAK_DEST}/share/icons/hicolor/192x192/apps/${FLATPAK_ID}.png
+    sources:
+      # The distributable from :catalog:desktopApp:createDistributable
+      - type: dir
+        path: ../desktopApp/build/compose/binaries/main/app
+      - type: script
+        dest-filename: orbit-compose-multiplatform-catalog
+        commands:
+          - exec "/app/lib/Orbit Catalog/bin/Orbit Catalog" "$@"
+      - type: file
+        path: glass.yasan.orbit.catalog.desktop
+      # Written by build.sh
+      - type: file
+        path: ../desktopApp/build/flatpak/glass.yasan.orbit.catalog.metainfo.xml
+      - type: file
+        path: ../webApp/src/wasmJsMain/resources/favicon.png
+        dest-filename: icon.png

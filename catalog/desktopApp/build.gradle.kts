@@ -46,7 +46,18 @@ compose.desktop {
                 TargetFormat.Deb, TargetFormat.Rpm,   // Linux
             )
             packageName = "Orbit Catalog"
+            // macOS installers need a major version above 0, so only Linux follows the project version.
             packageVersion = "1.0.0"
+            description = "Browse Orbit components for Compose Multiplatform"
+            vendor = "Yasan Glass"
+            linux {
+                iconFile.set(rootProject.file("catalog/webApp/src/wasmJsMain/resources/favicon.png"))
+                packageName = "orbit-compose-multiplatform-catalog"
+                packageVersion = providers.gradleProperty("VERSION_NAME").get()
+                appCategory = "Development"
+                rpmLicenseType = "MIT"
+                menuGroup = "Development"
+            }
         }
     }
 }

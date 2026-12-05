@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Orbit Catalog
+Comment=Browse Orbit components for Compose Multiplatform
+Exec=orbit-compose-multiplatform-catalog
+Icon=glass.yasan.orbit.catalog
+Terminal=false
+Categories=Development;
