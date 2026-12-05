@@ -18,9 +18,8 @@ kotlin {
     android {
         namespace = "glass.yasan.orbit.catalog.shared"
         compileSdk {
-            version = release(libs.versions.compileSdk.get().toInt()) {
-                minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
-            }
+            val (major, minor) = libs.versions.compileSdk.get().split('.').map(String::toInt)
+            version = release(major) { minorApiLevel = minor }
         }
         minSdk = libs.versions.minSdk.get().toInt()
 
