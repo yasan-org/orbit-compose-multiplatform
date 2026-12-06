@@ -4,6 +4,7 @@ import glass.yasan.orbit.buildlogic.android
 import glass.yasan.orbit.buildlogic.sourceSets
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -74,4 +75,11 @@ kotlin {
             implementation(libs.coil)
         }
     }
+}
+
+// Compose Multiplatform publishes org.jetbrains.* klibs that share a unique_name with the androidx
+// artifacts they wrap, and the KLIB loader warns about each pair when it compiles iosMain metadata.
+// No source or dependency version here can fix that, so this diagnostic alone stays a warning.
+tasks.withType<KotlinCompilationTask<*>>().named { it == "compileIosMainKotlinMetadata" }.configureEach {
+    compilerOptions.freeCompilerArgs.add("-Xwarning-level=KLIB_LOADING_WARNING:warning")
 }
