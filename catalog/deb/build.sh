@@ -42,6 +42,10 @@ if [[ ! -x "$PACKAGE_DIR/opt/$PACKAGE/bin/$APP_DIR_NAME" ]]; then
   exit 1
 fi
 
+# On some apps Gradle's package registers a menu entry of its own from its install scripts, which fails on a system
+# without a desktop. The entry installed below replaces it, and the scripts do nothing else.
+rm -f "$PACKAGE_DIR"/DEBIAN/{preinst,postinst,prerm,postrm} "$PACKAGE_DIR/opt/$PACKAGE"/lib/*.desktop
+
 install -Dm644 "$CATALOG_DIR/flatpak/$APP_ID.desktop" "$PACKAGE_DIR/usr/share/applications/$APP_ID.desktop"
 install -Dm644 "$CATALOG_DIR/flatpak/$APP_ID.svg" "$PACKAGE_DIR/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
 
