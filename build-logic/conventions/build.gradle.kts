@@ -6,6 +6,10 @@ group = "glass.yasan.orbit.buildlogic"
 
 kotlin {
     jvmToolchain(17)
+
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+    }
 }
 
 java {

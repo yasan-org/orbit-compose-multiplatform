@@ -1,5 +1,6 @@
 package glass.yasan.orbit.buildlogic
 
+import com.vanniktech.maven.publish.DeploymentValidation
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -33,7 +34,7 @@ class PublishPlugin : Plugin<Project> {
         extensions.configure<MavenPublishBaseExtension> {
             publishToMavenCentral(
                 automaticRelease = true,
-                validateDeployment = false,
+                validateDeployment = DeploymentValidation.NONE,
             )
             signAllPublications()
 

@@ -8,10 +8,7 @@ import org.gradle.api.plugins.BasePluginExtension
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.gradle.kotlin.dsl.configure
-import org.gradle.kotlin.dsl.creating
 import org.gradle.kotlin.dsl.getByType
-import org.gradle.kotlin.dsl.getValue
-import org.gradle.kotlin.dsl.getting
 import org.gradle.kotlin.dsl.the
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
@@ -57,7 +54,6 @@ class LibraryPlugin : Plugin<Project> {
 
                 compilerOptions {
                     jvmTarget.set(JvmTarget.JVM_11)
-                    allWarningsAsErrors.set(true)
                     freeCompilerArgs.add("-Xexpect-actual-classes")
                 }
 
@@ -99,7 +95,6 @@ class LibraryPlugin : Plugin<Project> {
                     compileTaskProvider.configure {
                         compilerOptions {
                             jvmTarget.set(JvmTarget.JVM_11)
-                            allWarningsAsErrors.set(true)
                             freeCompilerArgs.add("-Xexpect-actual-classes")
                         }
                     }
@@ -119,15 +114,13 @@ class LibraryPlugin : Plugin<Project> {
 
             // Custom source set for non-Android platforms
             sourceSets {
-                val commonMain by getting
-                val nonAndroidMain by creating {
+                val commonMain = getByName("commonMain")
+                val nonAndroidMain = create("nonAndroidMain") {
                     dependsOn(commonMain)
                 }
-                val iosMain by getting { dependsOn(nonAndroidMain) }
-                val macosMain by getting { dependsOn(nonAndroidMain) }
-                val desktopMain by getting { dependsOn(nonAndroidMain) }
-                val jsMain by getting { dependsOn(nonAndroidMain) }
-                val wasmJsMain by getting { dependsOn(nonAndroidMain) }
+                listOf("iosMain", "macosMain", "desktopMain", "jsMain", "wasmJsMain").forEach { sourceSetName ->
+                    getByName(sourceSetName).dependsOn(nonAndroidMain)
+                }
             }
         }
 
