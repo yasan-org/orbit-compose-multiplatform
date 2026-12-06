@@ -195,7 +195,7 @@ jobs:
         run: |
           ./gradlew \
             :catalog:desktopApp:createDistributable \
-            :catalog:desktopApp:packageDeb :catalog:desktopApp:packageRpm \
+            :catalog:desktopApp:packageDeb \
             :catalog:androidApp:assembleDebug \
             :catalog:webApp:wasmJsBrowserDistribution :catalog:webApp:jsBrowserDistribution
 
@@ -204,10 +204,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp catalog/desktopApp/build/compose/binaries/main/deb/*.deb "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.deb"
+          catalog/deb/build.sh "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.deb"
           gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.deb" --clobber
 
-          cp catalog/desktopApp/build/compose/binaries/main/rpm/*.rpm "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.rpm"
+          catalog/rpm/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.rpm"
           gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.rpm" --clobber
 
           tar -czf "orbit-compose-multiplatform-catalog-linux-x86_64-${TAG}.tar.gz" \
@@ -262,17 +262,17 @@ jobs:
         run: |
           ./gradlew \
             :catalog:desktopApp:createDistributable \
-            :catalog:desktopApp:packageDeb :catalog:desktopApp:packageRpm
+            :catalog:desktopApp:packageDeb
 
       - name: Upload to GitHub Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp catalog/desktopApp/build/compose/binaries/main/deb/*.deb "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.deb"
+          catalog/deb/build.sh "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.deb"
           gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.deb" --clobber
 
-          cp catalog/desktopApp/build/compose/binaries/main/rpm/*.rpm "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.rpm"
+          catalog/rpm/build.sh "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.rpm"
           gh release upload "${TAG}" "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.rpm" --clobber
 
           tar -czf "orbit-compose-multiplatform-catalog-linux-arm64-${TAG}.tar.gz" \
