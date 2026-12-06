@@ -5,8 +5,10 @@ on:
   pull_request:
     paths:
       - 'catalog/appimage/**'
+      - 'catalog/deb/**'
       - 'catalog/flatpak/**'
       - 'catalog/pacman/**'
+      - 'catalog/rpm/**'
       - '.github/workflows/linux-packages.yml'
 
 permissions:
@@ -45,12 +47,12 @@ jobs:
       - name: Install Packaging Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder libarchive-tools xvfb zstd
+          sudo apt-get install -y flatpak flatpak-builder libarchive-tools rpm xvfb zstd
           # An AppImage uses the host's graphics libraries, which a desktop has and the arm64 runner lacks.
           sudo apt-get install -y libegl1 libgl1
 
       - name: Build Distributable
-        run: ./gradlew :catalog:desktopApp:createDistributable
+        run: ./gradlew :catalog:desktopApp:createDistributable :catalog:desktopApp:packageDeb
 
       - name: Build Packages
         run: |
@@ -58,6 +60,8 @@ jobs:
           catalog/flatpak/build.sh "${version}" "${NAME}.flatpak"
           catalog/appimage/build.sh "${version}" "${NAME}.AppImage"
           catalog/pacman/build.sh "${version}" "${NAME}.pkg.tar.zst"
+          catalog/deb/build.sh "${NAME}.deb"
+          catalog/rpm/build.sh "${version}" "${NAME}.rpm"
 
       # The app has no way to exit on its own, so it passes if it is still running at the timeout.
       - name: Launch Flatpak
@@ -98,6 +102,35 @@ jobs:
             fi
           '
 
+      - name: Install and Launch Debian Package
+        run: |
+          docker run --rm --volume "${PWD}:/work" --env "PACKAGE=/work/${NAME}.deb" debian:stable bash -c '
+            set -euo pipefail
+            apt-get update
+            apt-get install -y "${PACKAGE}" fonts-dejavu-core libgl1-mesa-dri xauth xvfb
+            test -f /usr/share/applications/glass.yasan.orbit.catalog.desktop
+            status=0
+            timeout 30 xvfb-run -a orbit-compose-multiplatform-catalog || status=$?
+            if [[ "${status}" -ne 124 ]]; then
+              echo "The app exited with status ${status} instead of staying open"
+              exit 1
+            fi
+          '
+
+      - name: Install and Launch RPM Package
+        run: |
+          docker run --rm --volume "${PWD}:/work" --env "PACKAGE=/work/${NAME}.rpm" fedora:latest bash -c '
+            set -euo pipefail
+            dnf install -y "${PACKAGE}" dejavu-sans-fonts mesa-dri-drivers mesa-libEGL mesa-libGL xorg-x11-server-Xvfb
+            test -f /usr/share/applications/glass.yasan.orbit.catalog.desktop
+            status=0
+            timeout 30 xvfb-run -a orbit-compose-multiplatform-catalog || status=$?
+            if [[ "${status}" -ne 124 ]]; then
+              echo "The app exited with status ${status} instead of staying open"
+              exit 1
+            fi
+          '
+
       - name: Upload Packages
         uses: actions/upload-artifact@v7
         with:
@@ -106,4 +139,6 @@ jobs:
             ${{ env.NAME }}.flatpak
             ${{ env.NAME }}.AppImage
             ${{ env.NAME }}.pkg.tar.zst
+            ${{ env.NAME }}.deb
+            ${{ env.NAME }}.rpm
           retention-days: 7
