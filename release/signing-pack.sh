@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-read -rsp "Enter the encrypt key: " ENCRYPT_KEY
+# Without -r, as the files were packed: adding it would change a key that holds a backslash.
+# shellcheck disable=SC2162
+read -sp "Enter the encrypt key: " ENCRYPT_KEY
 echo
 
 if [[ -n "$ENCRYPT_KEY" ]]; then
