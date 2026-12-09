@@ -4,7 +4,7 @@
 #
 # Usage: catalog/rpm/build.sh <version> <output>
 #
-# Run :catalog:desktopApp:createDistributable first. Needs rpmbuild.
+# Run :catalog:desktopApp:createReleaseDistributable first. Needs rpmbuild.
 #
 # The package Gradle can build only installs the app under /opt, with no command and no menu entry to start it,
 # so this one is built from the distributable instead.
@@ -29,11 +29,11 @@ LICENSE="MIT"
 
 CATALOG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DESKTOP_APP_DIR="$CATALOG_DIR/desktopApp"
-DISTRIBUTABLE="$DESKTOP_APP_DIR/build/compose/binaries/main/app/$APP_DIR_NAME"
+DISTRIBUTABLE="$DESKTOP_APP_DIR/build/compose/binaries/main-release/app/$APP_DIR_NAME"
 WORK_DIR="$DESKTOP_APP_DIR/build/rpm"
 
 if [[ ! -d "$DISTRIBUTABLE" ]]; then
-  echo "Missing $DISTRIBUTABLE: run :catalog:desktopApp:createDistributable first" >&2
+  echo "Missing $DISTRIBUTABLE: run :catalog:desktopApp:createReleaseDistributable first" >&2
   exit 1
 fi
 

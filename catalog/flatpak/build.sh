@@ -4,7 +4,7 @@
 #
 # Usage: catalog/flatpak/build.sh <version> <output>
 #
-# Run :catalog:desktopApp:createDistributable first. Needs flatpak and flatpak-builder.
+# Run :catalog:desktopApp:createReleaseDistributable first. Needs flatpak and flatpak-builder.
 
 set -euo pipefail
 
