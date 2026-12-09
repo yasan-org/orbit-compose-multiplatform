@@ -20,9 +20,9 @@ modules:
       - install -Dm644 ${FLATPAK_ID}.metainfo.xml ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
       - install -Dm644 ${FLATPAK_ID}.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
     sources:
-      # The distributable from :catalog:desktopApp:createDistributable
+      # The distributable from :catalog:desktopApp:createReleaseDistributable
       - type: dir
-        path: ../desktopApp/build/compose/binaries/main/app
+        path: ../desktopApp/build/compose/binaries/main-release/app
       - type: script
         dest-filename: orbit-compose-multiplatform-catalog
         commands:

@@ -4,7 +4,7 @@
 #
 # Usage: catalog/pacman/build.sh <version> <output>
 #
-# Run :catalog:desktopApp:createDistributable first. Needs bsdtar and zstd.
+# Run :catalog:desktopApp:createReleaseDistributable first. Needs bsdtar and zstd.
 #
 # The package is assembled directly instead of with makepkg, so that it builds on any Linux distribution.
 
@@ -49,12 +49,12 @@ esac
 
 CATALOG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DESKTOP_APP_DIR="$CATALOG_DIR/desktopApp"
-DISTRIBUTABLE="$DESKTOP_APP_DIR/build/compose/binaries/main/app/$APP_DIR_NAME"
+DISTRIBUTABLE="$DESKTOP_APP_DIR/build/compose/binaries/main-release/app/$APP_DIR_NAME"
 WORK_DIR="$DESKTOP_APP_DIR/build/pacman"
 PACKAGE_DIR="$WORK_DIR/package"
 
 if [[ ! -d "$DISTRIBUTABLE" ]]; then
-  echo "Missing $DISTRIBUTABLE: run :catalog:desktopApp:createDistributable first" >&2
+  echo "Missing $DISTRIBUTABLE: run :catalog:desktopApp:createReleaseDistributable first" >&2
   exit 1
 fi
 

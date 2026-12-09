@@ -4,7 +4,7 @@
 #
 # Usage: catalog/deb/build.sh <output>
 #
-# Run :catalog:desktopApp:packageDeb first. Needs dpkg-deb.
+# Run :catalog:desktopApp:packageReleaseDeb first. Needs dpkg-deb.
 #
 # The package Gradle builds only installs the app under /opt, with no command and no menu entry to start it.
 # This adds both, and keeps everything else from that package, including its dependencies.
@@ -27,9 +27,9 @@ DESKTOP_APP_DIR="$CATALOG_DIR/desktopApp"
 WORK_DIR="$DESKTOP_APP_DIR/build/deb"
 PACKAGE_DIR="$WORK_DIR/package"
 
-packages=("$DESKTOP_APP_DIR"/build/compose/binaries/main/deb/*.deb)
+packages=("$DESKTOP_APP_DIR"/build/compose/binaries/main-release/deb/*.deb)
 if [[ ${#packages[@]} -ne 1 || ! -f "${packages[0]}" ]]; then
-  echo "Expected one package in $DESKTOP_APP_DIR/build/compose/binaries/main/deb: run :catalog:desktopApp:packageDeb first" >&2
+  echo "Expected one package in $DESKTOP_APP_DIR/build/compose/binaries/main-release/deb: run :catalog:desktopApp:packageReleaseDeb first" >&2
   exit 1
 fi
 

@@ -52,7 +52,7 @@ jobs:
           sudo apt-get install -y libegl1 libgl1
 
       - name: Build Distributable
-        run: ./gradlew :catalog:desktopApp:createDistributable :catalog:desktopApp:packageDeb
+        run: ./gradlew :catalog:desktopApp:createReleaseDistributable :catalog:desktopApp:packageReleaseDeb
 
       - name: Build Packages
         run: |
