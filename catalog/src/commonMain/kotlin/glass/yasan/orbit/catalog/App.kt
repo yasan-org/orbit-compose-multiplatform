@@ -11,6 +11,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,8 +67,13 @@ import glass.yasan.orbit.catalog.screens.TypographyScreen
 import glass.yasan.orbit.catalog.screens.topAppBarNavigation
 import kotlinx.serialization.ExperimentalSerializationApi
 
+/**
+ * @param onSmokeTestPass when set, the app opens every screen once on its own and then calls this.
+ */
 @Composable
-fun App() {
+fun App(
+    onSmokeTestPass: (() -> Unit)? = null,
+) {
     var isLightThemeUser by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val isLightThemeFinal = isLightThemeUser ?: !isSystemInDarkTheme()
 
@@ -77,7 +83,10 @@ fun App() {
             isLightThemeUser = isLight
         },
     ) { onThemeToggle ->
-        NavGraph(onThemeToggle = onThemeToggle)
+        NavGraph(
+            onThemeToggle = onThemeToggle,
+            onSmokeTestPass = onSmokeTestPass,
+        )
     }
 }
 
@@ -85,9 +94,17 @@ fun App() {
 @Composable
 private fun NavGraph(
     onThemeToggle: (offset: Offset) -> Unit,
+    onSmokeTestPass: (() -> Unit)?,
 ) {
     val density = LocalDensity.current
     val navController = rememberNavController()
+
+    if (onSmokeTestPass != null) {
+        LaunchedEffect(navController) {
+            navController.openEveryScreen()
+            onSmokeTestPass()
+        }
+    }
 
     NavHost(
         navController = navController,
