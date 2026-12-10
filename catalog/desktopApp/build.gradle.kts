@@ -38,6 +38,10 @@ compose.desktop {
     application {
         mainClass = "glass.yasan.orbit.catalog.MainKt"
 
+        buildTypes.release.proguard {
+            configurationFiles.from(project.file("proguard-desktop.pro"))
+        }
+
         nativeDistributions {
             targetFormats(
                 TargetFormat.Dmg, TargetFormat.Pkg,   // macOS
