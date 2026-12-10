@@ -34,6 +34,8 @@ java {
 dependencies {
     implementation(project(":catalog"))
     implementation(compose.desktop.currentOs)
+    // The smoke test moves between the screens through the catalog's navigation controller.
+    implementation(libs.compose.navigation.multiplatform)
 }
 
 // ProGuard has written classes that the JVM refuses to load or to verify, which only shows as a crash on the screen
