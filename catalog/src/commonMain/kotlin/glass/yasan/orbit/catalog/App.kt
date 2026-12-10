@@ -11,7 +11,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
@@ -67,13 +67,16 @@ import glass.yasan.orbit.catalog.screens.TypographyScreen
 import glass.yasan.orbit.catalog.screens.topAppBarNavigation
 import kotlinx.serialization.ExperimentalSerializationApi
 
+@Composable
+fun App() {
+    App(navController = rememberNavController())
+}
+
 /**
- * @param onSmokeTestPass when set, the app opens every screen once on its own and then calls this.
+ * @param navController moves between the screens, for a caller that does so on its own.
  */
 @Composable
-fun App(
-    onSmokeTestPass: (() -> Unit)? = null,
-) {
+fun App(navController: NavHostController) {
     var isLightThemeUser by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val isLightThemeFinal = isLightThemeUser ?: !isSystemInDarkTheme()
 
@@ -84,8 +87,8 @@ fun App(
         },
     ) { onThemeToggle ->
         NavGraph(
+            navController = navController,
             onThemeToggle = onThemeToggle,
-            onSmokeTestPass = onSmokeTestPass,
         )
     }
 }
@@ -93,18 +96,10 @@ fun App(
 @OptIn(ExperimentalSerializationApi::class)
 @Composable
 private fun NavGraph(
+    navController: NavHostController,
     onThemeToggle: (offset: Offset) -> Unit,
-    onSmokeTestPass: (() -> Unit)?,
 ) {
     val density = LocalDensity.current
-    val navController = rememberNavController()
-
-    if (onSmokeTestPass != null) {
-        LaunchedEffect(navController) {
-            navController.openEveryScreen()
-            onSmokeTestPass()
-        }
-    }
 
     NavHost(
         navController = navController,
