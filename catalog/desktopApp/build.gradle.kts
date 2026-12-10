@@ -1,3 +1,5 @@
+import java.net.URLClassLoader
+import java.util.zip.ZipFile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
@@ -32,6 +34,41 @@ java {
 dependencies {
     implementation(project(":catalog"))
     implementation(compose.desktop.currentOs)
+}
+
+// ProGuard has written classes that the JVM refuses to load or to verify, which only shows as a crash on the screen
+// that first needs the class. Loading every optimized class here fails the release build instead.
+tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
+    doLast {
+        val jars = outputs.files.asFileTree.matching { include("**/*.jar") }.files
+        val malformed = mutableListOf<String>()
+        val urls = jars.map { it.toURI().toURL() }.toTypedArray()
+        URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).use { loader ->
+            jars.forEach { jar ->
+                ZipFile(jar).use { zip ->
+                    zip.entries().asSequence()
+                        .map { it.name }
+                        .filter { it.endsWith(".class") && !it.startsWith("META-INF/") }
+                        .filterNot { it.endsWith("module-info.class") }
+                        .forEach { entry ->
+                            val name = entry.removeSuffix(".class").replace('/', '.')
+                            try {
+                                // Listing the methods makes the JVM verify the bytecode too.
+                                Class.forName(name, false, loader).declaredMethods
+                            } catch (error: LinkageError) {
+                                // Any other error is a class that needs a dependency the app does not ship.
+                                if (error is ClassFormatError || error is VerifyError) {
+                                    malformed += "$name in ${jar.name}: ${error.message?.lineSequence()?.first()}"
+                                }
+                            }
+                        }
+                }
+            }
+        }
+        if (malformed.isNotEmpty()) {
+            throw GradleException("ProGuard wrote classes that the JVM rejects:\n" + malformed.joinToString("\n"))
+        }
+    }
 }
 
 compose.desktop {
