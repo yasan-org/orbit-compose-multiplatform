@@ -36,7 +36,9 @@ internal fun runSmokeTest() {
     application {
         CompositionLocalProvider(LocalWindowExceptionHandlerFactory provides exitOnError) {
             Window(
-                onCloseRequest = ::exitApplication,
+                onCloseRequest = {
+                    failSmokeTest(IllegalStateException("The window was closed before the smoke test finished"))
+                },
                 title = "Orbit Compose Catalog smoke test",
             ) {
                 App(
